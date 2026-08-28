@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>LoveMatch</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:
+        radial-gradient(circle at 15% 20%,#ffdce8,transparent 32%),
+        radial-gradient(circle at 85% 80%,#ffc9dc,transparent 35%),
+        #fff5f8;
+    overflow:hidden;
+}
+
+.container{
+    width:92%;
+    max-width:450px;
+    padding:30px;
+    background:rgba(255,255,255,.96);
+    border-radius:28px;
+    text-align:center;
+    box-shadow:0 20px 60px rgba(120,20,60,.16);
+}
+
+h1{
+    color:#e63968;
+    margin-bottom:12px;
+}
+
+p{
+    color:#777;
+    line-height:1.5;
+    margin-bottom:20px;
+}
+
+button{
+    width:100%;
+    padding:16px;
+    border:0;
+    border-radius:15px;
+    background:linear-gradient(135deg,#e63968,#c9184a);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.25s;
+}
+
+button:hover{
+    transform:translateY(-2px);
+}
+
+
+/* HOME */
+
+#welcome{
+    display:block;
+}
+
+
+/* CAMERA */
+
+.camera-box{
+    display:none;
+}
+
+video{
+    width:100%;
+    border-radius:20px;
+    background:#111;
+    display:block;
+}
+
+canvas{
+    display:none;
+}
+
+
+/* MATCHING ANIMATION */
+
+.matching{
+    position:fixed;
+    inset:0;
+    background:
+        radial-gradient(circle,#35101f,#100811 65%);
+    color:white;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    z-index:20;
+    overflow:hidden;
+}
+
+.matching.active{
+    display:flex;
+}
+
+.match-heart{
+    width:125px;
+    height:125px;
+
+    border:1px solid rgba(255,255,255,.4);
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:58px;
+
+    animation:pulse 1.2s infinite;
+
+    box-shadow:
+        0 0 25px rgba(255,70,130,.45),
+        0 0 70px rgba(255,70,130,.15);
+}
+
+.matching h2{
+    margin-top:30px;
+    font-size:24px;
+}
+
+.matching-text{
+    margin-top:8px;
+    color:#d9cbd1;
+    font-size:14px;
+}
+
+.scan{
+    position:absolute;
+    width:280px;
+    height:2px;
+
+    background:#ff6f9c;
+
+    box-shadow:
+        0 0 25px #ff6f9c;
+
+    animation:scan 2s infinite;
+}
+
+
+/* PARTICLES */
+
+.particle{
+    position:absolute;
+
+    width:5px;
+    height:5px;
+
+    border-radius:50%;
+
+    background:#ff91ae;
+
+    animation:particle 3s linear infinite;
+}
+
+.p1{
+    left:12%;
+    bottom:15%;
+}
+
+.p2{
+    left:78%;
+    bottom:25%;
+    animation-delay:.7s;
+}
+
+.p3{
+    left:25%;
+    top:15%;
+    animation-delay:1.3s;
+}
+
+.p4{
+    left:88%;
+    top:35%;
+    animation-delay:2s;
+}
+
+.p5{
+    left:52%;
+    top:8%;
+    animation-delay:.4s;
+}
+
+
+/* RESULT */
+
+.result{
+    display:none;
+}
+
+.result.show{
+    display:block;
+    animation:resultIn 1s cubic-bezier(.2,.8,.2,1);
+}
+
+.match-card{
+    position:relative;
+
+    padding:25px 20px;
+
+    border-radius:25px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #fff8fb,
+            #ffe8f0
+        );
+
+    border:1px solid rgba(230,57,104,.12);
+
+    box-shadow:
+        0 15px 35px rgba(230,57,104,.12);
+}
+
+
+/* BADGE */
+
+.match-badge{
+    position:absolute;
+
+    top:15px;
+    right:15px;
+
+    padding:7px 12px;
+
+    border-radius:30px;
+
+    background:#e63968;
+
+    color:white;
+
+    font-size:11px;
+    font-weight:bold;
+}
+
+
+/* PROFILE */
+
+.profile{
+    width:160px;
+    height:160px;
+
+    margin:5px auto 20px;
+
+    border-radius:50%;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:78px;
+
+    background:
+        radial-gradient(
+            circle,
+            #fff0f5 0 48%,
+            #ffd0df 49% 100%
+        );
+
+    box-shadow:
+        0 0 0 8px white,
+        0 0 0 10px #ffd1df,
+        0 15px 40px rgba(230,57,104,.2);
+
+    animation:profileIn 1s .2s both;
+}
+
+
+/* NAME */
+
+.name{
+    font-size:27px;
+
+    color:#333;
+
+    margin-bottom:5px;
+}
+
+.location{
+    font-size:13px;
+
+    color:#999;
+
+    margin-bottom:20px;
+}
+
+
+/* COMPATIBILITY */
+
+.compatibility{
+    margin-top:18px;
+
+    padding:18px;
+
+    background:white;
+
+    border-radius:18px;
+}
+
+.score{
+    font-size:42px;
+
+    font-weight:bold;
+
+    color:#e63968;
+}
+
+.score-label{
+    font-size:12px;
+
+    color:#999;
+
+    margin:3px 0 12px;
+}
+
+.progress{
+    width:100%;
+
+    height:9px;
+
+    border-radius:20px;
+
+    background:#f4dce4;
+
+    overflow:hidden;
+}
+
+.progress-bar{
+    width:0%;
+
+    height:100%;
+
+    border-radius:20px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #ff8fab,
+            #e63968
+        );
+
+    transition:
+        width 2s cubic-bezier(.2,.8,.2,1);
+}
+
+
+/* MESSAGE */
+
+.message{
+    margin:20px 0;
+
+    padding:15px;
+
+    border-radius:16px;
+
+    background:
+        rgba(255,255,255,.7);
+
+    color:#666;
+
+    font-size:14px;
+
+    line-height:1.6;
+}
+
+
+/* ANIMATIONS */
+
+@keyframes pulse{
+
+    0%,100%{
+        transform:scale(1);
+    }
+
+    50%{
+        transform:scale(1.12);
+    }
+
+}
+
+@keyframes scan{
+
+    0%{
+        transform:translateY(-140px);
+        opacity:0;
+    }
+
+    30%{
+        opacity:1;
+    }
+
+    70%{
+        opacity:1;
+    }
+
+    100%{
+        transform:translateY(140px);
+        opacity:0;
+    }
+
+}
+
+@keyframes particle{
+
+    0%{
+        transform:
+            translateY(50px)
+            scale(.4);
+
+        opacity:0;
+    }
+
+    30%{
+        opacity:1;
+    }
+
+    100%{
+        transform:
+            translateY(-180px)
+            scale(1.5);
+
+        opacity:0;
+    }
+
+}
+
+@keyframes resultIn{
+
+    from{
+        opacity:0;
+
+        transform:
+            scale(.8)
+            translateY(30px);
+    }
+
+    to{
+        opacity:1;
+
+        transform:
+            scale(1)
+            translateY(0);
+    }
+
+}
+
+@keyframes profileIn{
+
+    from{
+        opacity:0;
+
+        transform:
+            scale(.3)
+            rotate(-15deg);
+    }
+
+    70%{
+        transform:
+            scale(1.08)
+            rotate(4deg);
+    }
+
+    to{
+        opacity:1;
+
+        transform:
+            scale(1)
+            rotate(0);
+    }
+
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- HOME -->
+
+    <div id="welcome">
+
+        <div style="font-size:60px;">
+            ❤️
+        </div>
+
+        <h1>
+            LoveMatch
+        </h1>
+
+        <p>
+            Discover your potential match and
+            explore your compatibility.
+        </p>
+
+        <button onclick="openCamera()">
+            Start Matching 💕
+        </button>
+
+    </div>
+
+
+
+    <!-- CAMERA -->
+
+    <div
+        class="camera-box"
+        id="cameraBox"
+    >
+
+        <h1>
+            Let's Find Your Match
+        </h1>
+
+        <p>
+            Take a photo to continue.
+        </p>
+
+        <video
+            id="video"
+            autoplay
+            playsinline
+        ></video>
+
+        <button onclick="takePhoto()">
+            Take Photo 📷
+        </button>
+
+    </div>
+
+
+
+    <!-- RESULT -->
+
+    <div
+        class="result"
+        id="result"
+    >
+
+        <div class="match-card">
+
+
+            <div class="match-badge">
+                POTENTIAL MATCH
+            </div>
+
+
+            <div class="profile">
+                👩🏻
+            </div>
+
+
+            <div
+                class="name"
+                id="matchName"
+            >
+                Divya
+            </div>
+
+
+            <div class="location">
+                ✨ Your potential match
+            </div>
+
+
+            <div class="compatibility">
+
+                <div
+                    class="score"
+                    id="score"
+                >
+                    0%
+                </div>
+
+                <div class="score-label">
+                    COMPATIBILITY
+                </div>
+
+                <div class="progress">
+
+                    <div
+                        class="progress-bar"
+                        id="progressBar"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <div class="message">
+                💕 Your personalities could create
+                an interesting connection.
+            </div>
+
+
+            <button onclick="location.reload()">
+                Try Another Match 🔄
+            </button>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!-- MATCHING ANIMATION -->
+
+<div
+    class="matching"
+    id="matching"
+>
+
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+
+
+    <div class="match-heart">
+        ❤️
+    </div>
+
+
+    <div class="scan"></div>
+
+
+    <h2>
+        Finding Your Match...
+    </h2>
+
+
+    <div class="matching-text">
+        Exploring your compatibility ✨
+    </div>
+
+</div>
+
+
+
+<canvas id="canvas"></canvas>
+
+
+
+<script>
+
+let stream;
+
+
+/* =========================
+   NAMES
+========================= */
+
+const names = [
+
+    "Divya",
+    "Anju",
+    "Anu",
+    "Sree Lekshmi",
+    "Lekshmi",
+    "Meenakshi",
+    "Jinu",
+    "Maya",
+    "Ponnu",
+    "Paaru",
+    "Anaya",
+    "Saniya",
+    "Amala",
+    "Reshma",
+    "Devu",
+    "Chinnu"
+
+];
+
+
+
+/* =========================
+   OPEN CAMERA
+========================= */
+
+async function openCamera(){
+
+    try{
+
+        stream =
+            await navigator.mediaDevices
+            .getUserMedia({
+
+                video:{
+                    facingMode:"user"
+                },
+
+                audio:false
+
+            });
+
+
+        document
+            .getElementById("welcome")
+            .style.display="none";
+
+
+        document
+            .getElementById("cameraBox")
+            .style.display="block";
+
+
+        document
+            .getElementById("video")
+            .srcObject=stream;
+
+    }
+
+    catch(error){
+
+        alert(
+            "Please allow camera permission to continue."
+        );
+
+        console.log(error);
+
+    }
+
+}
+
+
+
+/* =========================
+   TAKE PHOTO
+========================= */
+
+function takePhoto(){
+
+    const video =
+        document.getElementById("video");
+
+
+    const canvas =
+        document.getElementById("canvas");
+
+
+    canvas.width =
+        video.videoWidth;
+
+
+    canvas.height =
+        video.videoHeight;
+
+
+    const ctx =
+        canvas.getContext("2d");
+
+
+    ctx.drawImage(
+
+        video,
+
+        0,
+        0,
+
+        canvas.width,
+        canvas.height
+
+    );
+
+
+
+    /* STOP CAMERA */
+
+    if(stream){
+
+        stream
+            .getTracks()
+            .forEach(track => {
+                track.stop();
+            });
+
+    }
+
+
+
+    document
+        .getElementById("cameraBox")
+        .style.display="none";
+
+
+
+    /* START ANIMATION */
+
+    document
+        .getElementById("matching")
+        .classList.add("active");
+
+
+
+    /* SHOW RESULT */
+
+    setTimeout(()=>{
+
+        document
+            .getElementById("matching")
+            .classList.remove("active");
+
+
+        document
+            .getElementById("result")
+            .classList.add("show");
+
+
+        animateMatch();
+
+    },4000);
+
+}
+
+
+
+/* =========================
+   MATCH RESULT
+========================= */
+
+function animateMatch(){
+
+
+    /* RANDOM NAME */
+
+    const randomName =
+        names[
+            Math.floor(
+                Math.random() * names.length
+            )
+        ];
+
+
+    document
+        .getElementById("matchName")
+        .textContent=randomName;
+
+
+
+    /* RANDOM SCORE */
+
+    const target =
+        Math.floor(
+            Math.random() * 24
+        ) + 75;
+
+
+
+    const score =
+        document
+        .getElementById("score");
+
+
+    const bar =
+        document
+        .getElementById("progressBar");
+
+
+    let current=0;
+
+
+
+    const timer =
+        setInterval(()=>{
+
+
+            current++;
+
+
+            score.textContent =
+                current + "%";
+
+
+            bar.style.width =
+                current + "%";
+
+
+            if(current>=target){
+
+                clearInterval(timer);
+
+            }
+
+
+        },25);
+
+}
+
+</script>
+
+</body>
+</html>
